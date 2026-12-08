@@ -4,3 +4,7 @@ __pycache__/
 .streamlit/secrets.toml
 .streamlit/secrets.toml.tmp
 loan_approval_data.csv
+loan_approval_model.ipynb
+vercel-app/node_modules/
+vercel-app/dist/
+vercel-app/.pytest_cache/

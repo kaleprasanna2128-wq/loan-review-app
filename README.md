@@ -21,6 +21,30 @@ $env:APP_ENV = "development"
 
 Open `http://127.0.0.1:8501`.
 
+## Deploy the Vercel version
+
+The Vercel-compatible frontend and Python prediction API live in `vercel-app/`.
+The original Streamlit app remains at the repository root.
+
+1. In Vercel project settings, set **Root Directory** to `vercel-app` and choose
+   the **Vite** framework preset. Use `npm run build` and `dist` if build
+   settings need to be entered manually.
+2. Add these Production environment variables in **Settings → Environment
+   Variables**:
+   - `MICROSOFT_TENANT_ID`
+   - `MICROSOFT_CLIENT_ID`
+3. In the Entra app registration, add the production app URL with a trailing
+   slash as a **Single-page application (SPA)** redirect URI. The browser uses
+   Microsoft sign-in; the Python API validates the signed token and configured
+   tenant. No client secret is needed for this Vercel version.
+4. Deploy the `main` branch. Sign-in remains unavailable until both environment
+   variables and the matching Entra SPA redirect URI are configured.
+
+The Vercel version keeps the trained model in `vercel-app/loan_approval_model.joblib`.
+If the model is retrained, replace both the root artifact and this Vercel copy.
+For local checks from `vercel-app/`, run `npm install`, `npm run build`, and
+`..\\.venv\\Scripts\\python.exe -m unittest discover -s tests`.
+
 ## Deploy to Streamlit Community Cloud
 
 1. Connect the private GitHub repository to Streamlit Community Cloud.

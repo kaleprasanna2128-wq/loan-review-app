@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#172b50" />
+    <meta
+      name="description"
+      content="An experimental loan model signal for independent human review."
+    />
+    <title>Internal loan review pilot</title>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <p class="hero-kicker">Restricted internal pilot</p>
+        <h1 class="hero-title">A model signal for human review</h1>
+        <p class="hero-copy">
+          Explore how this experimental model classifies the information entered.
+          A qualified reviewer must make any lending decision independently.
+        </p>
+      </header>
+
+      <main>
+        <section id="configuration-error" class="message-card error-card" role="alert" hidden>
+          <h2>Sign-in setup is incomplete</h2>
+          <p>
+            The app owner must configure the Microsoft Entra tenant and application ID
+            in the Vercel project settings.
+          </p>
+        </section>
+
+        <section id="sign-in-panel" class="sign-in-card">
+          <div class="lock-icon" aria-hidden="true">⌑</div>
+          <p class="eyebrow">Organization access</p>
+          <h2>Sign in to continue</h2>
+          <p>Use your organization's Microsoft account to access the estimate form.</p>
+          <button id="sign-in-button" class="primary-button" type="button" disabled>
+            Sign in with Microsoft
+          </button>
+          <p id="sign-in-error" class="inline-error" role="alert" hidden></p>
+        </section>
+
+        <section id="app-panel" hidden>
+          <div class="session-bar">
+            <span id="signed-in-label">Signed in with Microsoft</span>
+            <button id="sign-out-button" class="text-button" type="button">Sign out</button>
+          </div>
+
+          <aside class="notice-card">
+            <span class="notice-icon" aria-hidden="true">i</span>
+            <p>
+              <strong>Internal pilot only.</strong> This model was trained on a small
+              sample and is not validated for lending. Never use its output to approve,
+              deny, price, or set terms for a loan; independent human review is required.
+              Do not enter names, account numbers, or other direct identifiers.
+            </p>
+          </aside>
+
+          <form id="loan-form" class="form-card">
+            <div class="form-grid">
+              <fieldset>
+                <legend>Applicant profile</legend>
+                <label for="Applicant_Income">Applicant income</label>
+                <input id="Applicant_Income" name="Applicant_Income" type="number" min="0" step="any" value="10548" required />
+
+                <label for="Coapplicant_Income">Coapplicant income</label>
+                <input id="Coapplicant_Income" name="Coapplicant_Income" type="number" min="0" step="any" value="5205.5" required />
+
+                <label for="Employment_Status">Employment status</label>
+                <select id="Employment_Status" name="Employment_Status">
+                  <option>Not provided</option>
+                  <option>Contract</option>
+                  <option>Salaried</option>
+                  <option>Self-employed</option>
+                  <option>Unemployed</option>
+                </select>
+
+                <label for="Age">Age</label>
+                <input id="Age" name="Age" type="number" min="18" max="100" step="1" value="40" required />
+
+                <label for="Marital_Status">Marital status</label>
+                <select id="Marital_Status" name="Marital_Status">
+                  <option>Not provided</option>
+                  <option>Married</option>
+                  <option>Single</option>
+                </select>
+
+                <label for="Dependents">Dependents</label>
+                <input id="Dependents" name="Dependents" type="number" min="0" max="20" step="1" value="1" required />
+
+                <label for="Credit_Score">Credit score</label>
+                <input id="Credit_Score" name="Credit_Score" type="number" min="0" max="1000" step="1" value="678" required />
+
+                <label for="Existing_Loans">Existing loans</label>
+                <input id="Existing_Loans" name="Existing_Loans" type="number" min="0" max="100" step="1" value="2" required />
+
+                <label for="DTI_Ratio">Debt-to-income ratio</label>
+                <input id="DTI_Ratio" name="DTI_Ratio" type="number" min="0" max="1" step="0.01" value="0.34" required />
+              </fieldset>
+
+              <fieldset>
+                <legend>Loan &amp; profile details</legend>
+                <label for="Savings">Savings</label>
+                <input id="Savings" name="Savings" type="number" min="0" step="any" value="9880.5" required />
+
+                <label for="Collateral_Value">Collateral value</label>
+                <input id="Collateral_Value" name="Collateral_Value" type="number" min="0" step="any" value="24321" required />
+
+                <label for="Loan_Amount">Loan amount</label>
+                <input id="Loan_Amount" name="Loan_Amount" type="number" min="0" step="any" value="21210.5" required />
+
+                <label for="Loan_Term">Loan term (months)</label>
+                <input id="Loan_Term" name="Loan_Term" type="number" min="1" max="360" step="1" value="48" required />
+
+                <label for="Loan_Purpose">Loan purpose</label>
+                <select id="Loan_Purpose" name="Loan_Purpose">
+                  <option>Not provided</option>
+                  <option>Business</option>
+                  <option>Car</option>
+                  <option>Education</option>
+                  <option>Home</option>
+                  <option>Personal</option>
+                </select>
+
+                <label for="Property_Area">Property area</label>
+                <select id="Property_Area" name="Property_Area">
+                  <option>Not provided</option>
+                  <option>Rural</option>
+                  <option>Semiurban</option>
+                  <option>Urban</option>
+                </select>
+
+                <label for="Education_Level">Education level</label>
+                <select id="Education_Level" name="Education_Level">
+                  <option>Not provided</option>
+                  <option>Graduate</option>
+                  <option>Not Graduate</option>
+                </select>
+
+                <label for="Employer_Category">Employer category</label>
+                <select id="Employer_Category" name="Employer_Category">
+                  <option>Not provided</option>
+                  <option>Business</option>
+                  <option>Government</option>
+                  <option>MNC</option>
+                  <option>Private</option>
+                  <option>Unemployed</option>
+                </select>
+              </fieldset>
+            </div>
+
+            <button id="estimate-button" class="primary-button estimate-button" type="submit">
+              Estimate
+            </button>
+            <p id="estimate-error" class="inline-error" role="alert" hidden></p>
+          </form>
+
+          <section id="result-card" class="result-card" aria-live="polite" hidden>
+            <p class="eyebrow">Advisory model output</p>
+            <h2 id="result-title"></h2>
+            <p id="result-description" class="result-description"></p>
+            <div class="score-row">
+              <span>Uncalibrated model score for the 'Yes' label</span>
+              <strong id="score-value"></strong>
+            </div>
+            <div class="score-track" role="meter" aria-label="Model score for the Yes label" aria-valuemin="0" aria-valuemax="100">
+              <div id="score-fill" class="score-fill"></div>
+            </div>
+            <p class="fine-print">
+              This score is not a probability of actual loan approval. It is experimental
+              and may reflect bias in its small training sample. A reviewer must assess
+              the application independently using approved criteria and processes.
+            </p>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="loading-overlay" class="loading-overlay" aria-hidden="true" hidden>
+      <div class="loader-card">
+        <div class="computer-stage">
+          <div class="working-person">
+            <div class="work-head"></div>
+            <div class="work-body"></div>
+            <div class="work-leg left"></div>
+            <div class="work-leg right"></div>
+            <div class="work-arm left"></div>
+            <div class="work-arm right"></div>
+            <div class="laptop-screen"></div>
+            <div class="laptop-base"></div>
+          </div>
+        </div>
+        <span>Estimating...</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
