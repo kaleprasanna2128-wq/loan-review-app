@@ -1,14 +1,11 @@
+import json
 import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import joblib
-import numpy as np
-import pandas as pd
 
-
-MODEL_PATH = Path(__file__).resolve().parent.parent / "loan_approval_model.joblib"
+MODEL_PATH = Path(__file__).resolve().parent.parent / "loan_approval_model.json"
 
 NUMERIC_BOUNDS = {
     "Applicant_Income": (0, None, False),
@@ -79,44 +76,83 @@ class InputValidationError(ValueError):
 
 
 @lru_cache(maxsize=1)
-def load_model() -> Any:
+def load_model() -> dict[str, Any]:
     if not MODEL_PATH.is_file():
         raise FileNotFoundError(f"Trained model not found: {MODEL_PATH}")
-    return joblib.load(MODEL_PATH)
+    with MODEL_PATH.open(encoding="utf-8") as model_file:
+        return json.load(model_file)
 
 
-def build_feature_frame(payload: Any) -> pd.DataFrame:
+def build_feature_vector(payload: Any) -> list[float]:
     if not isinstance(payload, dict) or set(payload) != set(FEATURE_NAMES):
         raise InputValidationError("Input fields are missing or unexpected.")
 
-    row: dict[str, Any] = {}
+    model = load_model()
+    values: dict[str, float | str] = {}
     for name, (minimum, maximum, integer_only) in NUMERIC_BOUNDS.items():
         value = payload[name]
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise InputValidationError(f"{name} must be a number.")
-        if not math.isfinite(value):
+        try:
+            number = float(value)
+        except OverflowError as error:
+            raise InputValidationError(f"{name} must be finite.") from error
+        if not math.isfinite(number):
             raise InputValidationError(f"{name} must be finite.")
-        if value < minimum or (maximum is not None and value > maximum):
+        if number < minimum or (maximum is not None and number > maximum):
             raise InputValidationError(f"{name} is outside the allowed range.")
-        if integer_only and not float(value).is_integer():
+        if integer_only and not number.is_integer():
             raise InputValidationError(f"{name} must be a whole number.")
-        row[name] = int(value) if integer_only else float(value)
+        values[name] = number
 
     for name, allowed_values in CATEGORY_OPTIONS.items():
         value = payload[name]
         if not isinstance(value, str) or value not in allowed_values:
             raise InputValidationError(f"{name} has an unsupported value.")
-        row[name] = np.nan if value == "Not provided" else value
+        values[name] = (
+            model["categorical_imputer"][name]
+            if value == "Not provided"
+            else value
+        )
 
-    return pd.DataFrame([row], columns=FEATURE_NAMES)
+    features = [float(values[name]) for name in model["numeric_features"]]
+    for name in model["categorical_features"]:
+        value = values[name]
+        features.extend(
+            1.0 if value == category else 0.0
+            for category in model["categories"][name]
+        )
+    return features
 
 
 def predict_loan(payload: Any) -> dict[str, str | float]:
-    features = build_feature_frame(payload)
     model = load_model()
-    prediction = str(model.predict(features)[0])
-    classifier = model.named_steps["classifier"]
-    classes = list(classifier.classes_)
-    yes_index = classes.index("Yes")
-    yes_score = float(model.predict_proba(features)[0, yes_index])
-    return {"signal": prediction, "yes_score": yes_score}
+    features = build_feature_vector(payload)
+    class_scores = [0.0] * len(model["classes"])
+
+    for tree in model["trees"]:
+        node = 0
+        while tree["feature"][node] >= 0:
+            feature_index = tree["feature"][node]
+            if features[feature_index] <= tree["threshold"][node]:
+                node = tree["children_left"][node]
+            else:
+                node = tree["children_right"][node]
+
+        leaf_scores = tree["values"][node]
+        total = sum(leaf_scores)
+        if total <= 0 or not math.isfinite(total):
+            raise RuntimeError("The trained model contains an invalid leaf.")
+        for index, score in enumerate(leaf_scores):
+            class_scores[index] += score / total
+
+    tree_count = len(model["trees"])
+    if tree_count == 0:
+        raise RuntimeError("The trained model contains no trees.")
+    class_scores = [score / tree_count for score in class_scores]
+    yes_index = model["classes"].index("Yes")
+    prediction_index = max(range(len(class_scores)), key=class_scores.__getitem__)
+    return {
+        "signal": model["classes"][prediction_index],
+        "yes_score": class_scores[yes_index],
+    }

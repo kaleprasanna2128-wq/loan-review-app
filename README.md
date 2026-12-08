@@ -40,8 +40,14 @@ The original Streamlit app remains at the repository root.
 4. Deploy the `main` branch. Sign-in remains unavailable until both environment
    variables and the matching Entra SPA redirect URI are configured.
 
-The Vercel version keeps the trained model in `vercel-app/loan_approval_model.joblib`.
-If the model is retrained, replace both the root artifact and this Vercel copy.
+The Vercel API uses a compact JSON export of the trained random forest so it
+does not need to package scikit-learn, pandas, or NumPy. After retraining the
+root model, regenerate the Vercel artifact from the repository root with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\export_vercel_model.py
+```
+
 For local checks from `vercel-app/`, run `npm install`, `npm run build`, and
 `..\\.venv\\Scripts\\python.exe -m unittest discover -s tests`.
 
