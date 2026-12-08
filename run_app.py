@@ -33,6 +33,7 @@ def build_auth_secrets(
         return json.dumps(value, ensure_ascii=True)
 
     return (
+        f"MICROSOFT_TENANT_ID = {quote(tenant_id)}\n\n"
         "[auth]\n"
         f"redirect_uri = {quote(redirect_uri)}\n"
         f"cookie_secret = {quote(cookie_secret)}\n\n"
@@ -101,7 +102,9 @@ def main() -> int:
         f"--server.port={port}",
         "--server.headless=true",
     ]
-    return subprocess.call(command, cwd=APP_DIR)
+    environment = os.environ.copy()
+    environment["APP_ENV"] = app_env
+    return subprocess.call(command, cwd=APP_DIR, env=environment)
 
 
 if __name__ == "__main__":

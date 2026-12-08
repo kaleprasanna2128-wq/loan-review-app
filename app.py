@@ -5,9 +5,34 @@ import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
 
 MODEL_PATH = Path(__file__).with_name("loan_approval_model.joblib")
+
+
+def read_streamlit_secret(*path: str) -> str:
+    try:
+        value = st.secrets
+        for key in path:
+            value = value[key]
+    except (KeyError, StreamlitSecretNotFoundError):
+        return ""
+    return str(value).strip()
+
+
+def auth_configuration_is_present() -> bool:
+    required_paths = (
+        ("MICROSOFT_TENANT_ID",),
+        ("auth", "redirect_uri"),
+        ("auth", "cookie_secret"),
+        ("auth", "microsoft", "client_id"),
+        ("auth", "microsoft", "client_secret"),
+        ("auth", "microsoft", "server_metadata_url"),
+    )
+    return all(read_streamlit_secret(*path) for path in required_paths)
+
+
 st.set_page_config(
     page_title="Internal loan review pilot",
     page_icon="🏦",
@@ -15,8 +40,11 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-APP_ENV = os.getenv("APP_ENV", "development").lower()
-MICROSOFT_TENANT_ID = os.getenv("MICROSOFT_TENANT_ID", "").strip()
+APP_ENV = os.getenv("APP_ENV", "production").lower()
+MICROSOFT_TENANT_ID = (
+    os.getenv("MICROSOFT_TENANT_ID", "").strip()
+    or read_streamlit_secret("MICROSOFT_TENANT_ID")
+)
 
 st.markdown(
     """
@@ -476,6 +504,13 @@ st.markdown(
 )
 
 if APP_ENV != "development":
+    if not auth_configuration_is_present():
+        st.error(
+            "Microsoft Entra sign-in is not configured. The app owner must add "
+            "the required OIDC values in the hosting provider's secrets settings."
+        )
+        st.stop()
+
     if not st.user.is_logged_in:
         st.markdown(
             """

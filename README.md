@@ -21,22 +21,31 @@ $env:APP_ENV = "development"
 
 Open `http://127.0.0.1:8501`.
 
-## Deploy to Render
+## Deploy to Streamlit Community Cloud
 
-1. Keep the GitHub repository private and connect it to Render.
-2. Create a single-tenant Microsoft Entra ID app registration for a Web
-   application. After Render creates the service, register
-   `https://<your-render-service>.onrender.com/oauth2callback` as its redirect
-   URI. Use the tenant-specific OpenID configuration.
-3. In Render, set `MICROSOFT_TENANT_ID`, `MICROSOFT_CLIENT_ID`, and
-   `MICROSOFT_CLIENT_SECRET` as environment variables. Never commit or paste
-   client secrets into source files or chat. Render generates
-   `STREAMLIT_COOKIE_SECRET`.
-4. Deploy the Blueprint from `render.yaml`. The startup script creates the
-   Streamlit OIDC secrets file from Render environment variables at runtime;
-   that file is excluded from Git.
+1. Connect the private GitHub repository to Streamlit Community Cloud.
+2. Deploy branch `main`, with `app.py` as the main file. Choose an app URL so
+   you know its host before configuring Entra.
+3. In **Advanced settings → Secrets**, add the following TOML, replacing the
+   placeholders. Use the callback URL shown by the deployed app:
 
-The Blueprint uses Render's free plan for a pilot, which may sleep after
-inactivity and is not suitable for a production lending workflow. Upgrade the
-service and complete independent model, privacy, fairness, and compliance
-validation before any broader operational use.
+   ```toml
+   MICROSOFT_TENANT_ID = "<tenant-id>"
+
+   [auth]
+   redirect_uri = "https://<app-name>.streamlit.app/oauth2callback"
+   cookie_secret = "<random secret of at least 32 characters>"
+
+   [auth.microsoft]
+   client_id = "<application-client-id>"
+   client_secret = "<client-secret-value>"
+   server_metadata_url = "https://login.microsoftonline.com/<tenant-id>/v2.0/.well-known/openid-configuration"
+   ```
+
+4. In the Entra app registration, add the same callback URL under the **Web**
+   platform redirect URIs.
+5. Never commit or paste client secrets into source files or chat. Keep the app
+   private through Entra sign-in and restrict the registration to your tenant.
+
+The included `render.yaml` is an alternative hosting option; its Render
+environment variables must be configured separately.
