@@ -1,14 +1,16 @@
-# Internal loan review pilot
+# Loan review model demo
 
-This Streamlit app is an **internal, experimental decision-support pilot**. It is
-not validated for lending and must not be used to approve, deny, price, or set
-terms for a loan. A qualified reviewer must make any decision independently.
-The model was trained on a small sample dataset and its displayed score is not
-a calibrated probability of approval.
+This project contains two interfaces: a public Vercel demo and the original
+Streamlit app. Both are experimental decision-support tools, not validated
+lending systems. Never use their output to approve, deny, price, or set loan
+terms; a qualified reviewer must make decisions independently. The model was
+trained on a small sample dataset, and its displayed score is not a calibrated
+probability of approval.
 
-The app does not intentionally save applicant inputs. Do not enter names,
-account numbers, or other direct identifiers. This project excludes the source
-CSV and training notebook from deployment.
+The Vercel demo has no sign-in: anyone with its link can submit inputs. Do not
+enter real applicant records, names, account numbers, or other sensitive
+personal data. The app does not intentionally save inputs. This project excludes
+the source CSV and training notebook from deployment.
 
 ## Run locally
 
@@ -29,16 +31,8 @@ The original Streamlit app remains at the repository root.
 1. In Vercel project settings, set **Root Directory** to `vercel-app` and choose
    the **Vite** framework preset. Use `npm run build` and `dist` if build
    settings need to be entered manually.
-2. Add these Production environment variables in **Settings → Environment
-   Variables**:
-   - `MICROSOFT_TENANT_ID`
-   - `MICROSOFT_CLIENT_ID`
-3. In the Entra app registration, add the production app URL with a trailing
-   slash as a **Single-page application (SPA)** redirect URI. The browser uses
-   Microsoft sign-in; the Python API validates the signed token and configured
-   tenant. No client secret is needed for this Vercel version.
-4. Deploy the `main` branch. Sign-in remains unavailable until both environment
-   variables and the matching Entra SPA redirect URI are configured.
+2. Deploy the `main` branch. The Vercel demo is public and does not require
+   Microsoft Entra settings or user sign-in.
 
 The Vercel API uses a compact JSON export of the trained random forest so it
 does not need to package scikit-learn, pandas, or NumPy. After retraining the
@@ -51,7 +45,7 @@ root model, regenerate the Vercel artifact from the repository root with:
 For local checks from `vercel-app/`, run `npm install`, `npm run build`, and
 `..\\.venv\\Scripts\\python.exe -m unittest discover -s tests`.
 
-## Deploy to Streamlit Community Cloud
+## Deploy the Streamlit app to Community Cloud
 
 1. Connect the private GitHub repository to Streamlit Community Cloud.
 2. Deploy branch `main`, with `app.py` as the main file. Choose an app URL so

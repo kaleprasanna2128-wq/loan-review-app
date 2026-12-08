@@ -8,52 +8,31 @@
       name="description"
       content="An experimental loan model signal for independent human review."
     />
-    <title>Internal loan review pilot</title>
+    <title>Loan review model demo</title>
   </head>
   <body>
     <div class="page-shell">
       <header class="hero">
-        <p class="hero-kicker">Restricted internal pilot</p>
+        <p class="hero-kicker">Experimental decision-support demo</p>
         <h1 class="hero-title">A model signal for human review</h1>
         <p class="hero-copy">
           Explore how this experimental model classifies the information entered.
-          A qualified reviewer must make any lending decision independently.
+          Anyone with this link can use the demo. Do not enter real applicant or
+          sensitive personal data. A qualified reviewer must make any lending
+          decision independently.
         </p>
       </header>
 
       <main>
-        <section id="configuration-error" class="message-card error-card" role="alert" hidden>
-          <h2>Sign-in setup is incomplete</h2>
-          <p>
-            The app owner must configure the Microsoft Entra tenant and application ID
-            in the Vercel project settings.
-          </p>
-        </section>
-
-        <section id="sign-in-panel" class="sign-in-card">
-          <div class="lock-icon" aria-hidden="true">⌑</div>
-          <p class="eyebrow">Organization access</p>
-          <h2>Sign in to continue</h2>
-          <p>Use your organization's Microsoft account to access the estimate form.</p>
-          <button id="sign-in-button" class="primary-button" type="button" disabled>
-            Sign in with Microsoft
-          </button>
-          <p id="sign-in-error" class="inline-error" role="alert" hidden></p>
-        </section>
-
-        <section id="app-panel" hidden>
-          <div class="session-bar">
-            <span id="signed-in-label">Signed in with Microsoft</span>
-            <button id="sign-out-button" class="text-button" type="button">Sign out</button>
-          </div>
-
+        <section id="app-panel">
           <aside class="notice-card">
             <span class="notice-icon" aria-hidden="true">i</span>
             <p>
-              <strong>Internal pilot only.</strong> This model was trained on a small
+              <strong>Experimental demo only.</strong> This model was trained on a small
               sample and is not validated for lending. Never use its output to approve,
               deny, price, or set terms for a loan; independent human review is required.
-              Do not enter names, account numbers, or other direct identifiers.
+              Do not enter real applicant records, names, account numbers, or other
+              sensitive personal data.
             </p>
           </aside>
 

@@ -3,12 +3,6 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler
 from json import JSONDecodeError
 
-from api.auth import (
-    AuthConfigurationError,
-    AuthenticationError,
-    AuthenticationUnavailable,
-    verify_id_token,
-)
 from api.model import InputValidationError, predict_loan
 
 
@@ -17,24 +11,6 @@ MAX_BODY_SIZE = 16384
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
-        try:
-            verify_id_token(self.headers.get("Authorization"))
-        except AuthConfigurationError:
-            self._send_json(
-                HTTPStatus.SERVICE_UNAVAILABLE,
-                {"error": "Microsoft Entra sign-in is not configured."},
-            )
-            return
-        except AuthenticationUnavailable:
-            self._send_json(
-                HTTPStatus.SERVICE_UNAVAILABLE,
-                {"error": "Microsoft sign-in verification is temporarily unavailable."},
-            )
-            return
-        except AuthenticationError:
-            self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Sign in to continue."})
-            return
-
         try:
             body_size = int(self.headers.get("Content-Length", "0"))
         except ValueError:
